@@ -1,8 +1,8 @@
 import { useState } from "react";
-import API from "../services/api";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link, useLocation } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { Heart, Mail, Lock, Eye, EyeOff, ArrowRight } from "lucide-react";
+import API from "../services/api";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -10,6 +10,10 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
+
+  // Get the page user was trying to access before login
+  const from = location.state?.from?.pathname || "/dashboard";
 
   const login = async (e) => {
     e.preventDefault();
@@ -25,7 +29,7 @@ export default function Login() {
       localStorage.setItem("token", res.data.token);
       toast.success("Welcome back! Redirecting...");
       setTimeout(() => {
-        navigate("/dashboard");
+        navigate(from, { replace: true });
       }, 1000);
     } catch (err) {
       toast.error(err.response?.data?.msg || "Login failed");

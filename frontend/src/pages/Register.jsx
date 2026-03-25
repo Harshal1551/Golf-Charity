@@ -49,40 +49,40 @@ export default function Register() {
   };
 
   const register = async (e) => {
-    e.preventDefault();
+  e.preventDefault();
+  
+  if (!form.name || !form.email || !form.password) {
+    toast.error("Please fill in all fields");
+    return;
+  }
+
+  if (form.password !== form.confirmPassword) {
+    toast.error("Passwords do not match");
+    return;
+  }
+
+  if (form.password.length < 6) {
+    toast.error("Password must be at least 6 characters");
+    return;
+  }
+
+  try {
+    setLoading(true);
+    const { confirmPassword, ...registerData } = form;
+    const res = await API.post("/auth/register", registerData);
     
-    if (!form.name || !form.email || !form.password) {
-      toast.error("Please fill in all fields");
-      return;
-    }
-
-    if (form.password !== form.confirmPassword) {
-      toast.error("Passwords do not match");
-      return;
-    }
-
-    if (form.password.length < 6) {
-      toast.error("Password must be at least 6 characters");
-      return;
-    }
-
-    try {
-      setLoading(true);
-      const { confirmPassword, ...registerData } = form;
-      const res = await API.post("/auth/register", registerData);
-      
-      // Auto login after registration
-      localStorage.setItem("token", res.data.token);
-      toast.success("Account created successfully! Welcome to ImpactGolf!");
-      setTimeout(() => {
-        navigate("/dashboard");
-      }, 1500);
-    } catch (err) {
-      toast.error(err.response?.data?.msg || "Registration failed");
-    } finally {
-      setLoading(false);
-    }
-  };
+    // Auto login after registration
+    localStorage.setItem("token", res.data.token);
+    toast.success("Account created successfully! Welcome to ImpactGolf!");
+    setTimeout(() => {
+      navigate("/dashboard");
+    }, 1500);
+  } catch (err) {
+    toast.error(err.response?.data?.msg || "Registration failed");
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-rose-50 via-orange-50 to-yellow-50 flex items-center justify-center p-4">
